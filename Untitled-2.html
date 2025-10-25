@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="pt-ao">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>República de Músicas — Cadastre e Republica</title>
+  <style>
+    :root{
+      --pink:#ff46a2;
+      --dark:#0b0b0b;
+      --midgray:#2f2f2f;
+      --lightgray:#e6e6e6;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,"Helvetica Neue",Arial}
+    body{
+      background: linear-gradient(180deg,var(--dark) 0%, #0f0f10 60%);
+      color:var(--lightgray);
+      -webkit-font-smoothing:antialiased;
+      overflow:hidden;
+    }
+
+    /* Layout */
+    .app{display:grid;grid-template-columns:360px 1fr;gap:20px;height:100vh;padding:28px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border:1px solid rgba(255,255,255,0.04);padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(0,0,0,0.6)}
+
+    header h1{margin:0;font-size:20px;color:var(--pink);letter-spacing:0.4px}
+    header p{margin:6px 0 12px;color:#bdbdbd;font-size:13px}
+
+    /* Form */
+    form{display:flex;flex-direction:column;gap:10px}
+    label{font-size:13px;color:#cfcfcf}
+    input[type="text"], input[type="email"], input[type="url"], select, textarea{
+      background:var(--midgray);border:1px solid rgba(255,255,255,0.03);padding:10px;border-radius:8px;color:var(--lightgray);outline:none;font-size:14px}
+    textarea{min-height:80px;resize:vertical}
+    .btn{background:linear-gradient(90deg,var(--pink),#ff6ab9);border:none;padding:10px 14px;border-radius:10px;color:#070707;font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(255,77,166,0.12);transition:transform .12s ease}
+    .btn:active{transform:translateY(1px)}
+
+    /* song list */
+    .songs{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+    .song{display:flex;align-items:center;justify-content:space-between;padding:10px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);border:1px solid rgba(255,255,255,0.03)}
+    .meta{display:flex;gap:12px;align-items:center}
+    .avatar{width:46px;height:46px;border-radius:8px;background:linear-gradient(135deg,var(--midgray),#1b1b1b);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--pink)}
+    .title{font-weight:600}
+    .sub{font-size:13px;color:#bcbcbc}
+    .pill{padding:6px 10px;border-radius:100px;font-size:12px;background:rgba(255,255,255,0.03)}
+
+    /* Feed */
+    .feed{padding:18px;overflow:auto}
+    .feed .post{padding:14px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.01),transparent);border:1px solid rgba(255,255,255,0.03);margin-bottom:12px}
+    .feed h3{margin:0;color:var(--pink)}
+
+    /* glow on hover */
+    .glow-on-hover:hover{box-shadow:0 8px 30px rgba(255,77,166,0.18);transform:translateY(-3px);}
+
+    /* cursor glow */
+    .hide-cursor{cursor:none}
+    #cursor{
+      position:fixed;left:0;top:0;width:96px;height:96px;border-radius:50%;pointer-events:none;mix-blend-mode:screen;transform:translate(-50%,-50%);transition:width .12s ease,height .12s ease,opacity .12s ease;z-index:9999;backdrop-filter: blur(6px);
+      background:radial-gradient(circle at 30% 30%, rgba(255,77,166,0.32) 0%, rgba(255,77,166,0.16) 10%, rgba(0,0,0,0) 45%);
+      box-shadow:0 0 40px rgba(255,77,166,0.18), inset 0 0 18px rgba(255,77,166,0.06);
+    }
+    .cursor-small{width:48px;height:48px}
+    .cursor-hidden{opacity:0}
+
+    /* responsive */
+    @media(max-width:880px){.app{grid-template-columns:1fr;padding:14px;height:auto}.hide-cursor{cursor:auto}#cursor{display:none}}
+
+    /* small helpers */
+    .muted{color:#a8a8a8;font-size:13px}
+    .row{display:flex;gap:10px}
+  </style>
+</head>
+<body class="hide-cursor">
+  <div id="cursor"></div>
+  <div class="app">
+
+    <!-- Sidebar: cadastro e lista -->
+    <aside class="card" style="height:calc(100vh - 56px);overflow:auto">
+      <header>
+        <h1>República de Músicas</h1>
+        <p>Cadastre a sua conta e envie faixas. Este protótipo republica localmente no feed.</p>
+      </header>
+
+      <section>
+        <form id="registerForm" autocomplete="off" class="glow-on-hover">
+          <label for="artist">Nome do artista</label>
+          <input id="artist" type="text" placeholder="Ex.: Francisco Beats" required />
+
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="seu@email.com" required />
+
+          <label for="songTitle">Título da música</label>
+          <input id="songTitle" type="text" placeholder="Nome da faixa" required />
+
+          <label for="songLink">Link (YouTube/SoundCloud/MP3)</label>
+          <input id="songLink" type="url" placeholder="https://..." />
+
+          <label for="desc">Descrição (opcional)</label>
+          <textarea id="desc" placeholder="Uma frase sobre a música"></textarea>
+
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn" type="submit">Enviar e cadastrar</button>
+            <button id="clearBtn" type="button" class="btn" style="background:var(--midgray);color:var(--lightgray);box-shadow:none">Limpar</button>
+          </div>
+        </form>
+
+        <h3 style="margin-top:16px">Minhas faixas</h3>
+        <div id="songsList" class="songs"></div>
+      </section>
+
+    </aside>
+
+    <!-- Main: feed -->
+    <main class="card feed">
+      <h2 style="margin-top:0;color:var(--pink)">Feed de republicações</h2>
+      <p class="muted">A cada republicação a faixa aparece aqui. Este protótipo não envia para servidores externos.</p>
+
+      <div id="feedArea"></div>
+    </main>
+
+  </div>
+
+  <script>
+    // cursor glow
+    const cursor = document.getElementById('cursor');
+    let mouseMoving = false;
+    document.addEventListener('pointermove', (e) => {
+      mouseMoving = true;
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+      cursor.classList.remove('cursor-hidden');
+
+      // enlarge on interactive elements
+      const el = document.elementFromPoint(e.clientX, e.clientY);
+      if(!el) return;
+      if(el.closest('button') || el.closest('a') || el.classList.contains('glow-on-hover')){
+        cursor.classList.add('cursor-small');
+      } else {
+        cursor.classList.remove('cursor-small');
+      }
+    });
+    document.addEventListener('pointerdown', ()=>{cursor.style.transform='translate(-50%,-50%) scale(.94)'});
+    document.addEventListener('pointerup', ()=>{cursor.style.transform='translate(-50%,-50%) scale(1)'});
+    // hide cursor after idle
+    let idleTimer;
+    document.addEventListener('pointermove', ()=>{
+      clearTimeout(idleTimer);
+      cursor.classList.remove('cursor-hidden');
+      idleTimer = setTimeout(()=>cursor.classList.add('cursor-hidden'), 1800);
+    });
+
+    // local data store (in-memory + localStorage)
+    const songsKey = 'rep_mus_songs_v1';
+    const songsListEl = document.getElementById('songsList');
+    const feedArea = document.getElementById('feedArea');
+
+    let songs = JSON.parse(localStorage.getItem(songsKey) || '[]');
+
+    function renderSongs(){
+      songsListEl.innerHTML = '';
+      if(songs.length===0){ songsListEl.innerHTML = '<div class="muted">Nenhuma faixa enviada ainda.</div>'; return }
+      songs.forEach((s, idx)=>{
+        const div = document.createElement('div'); div.className='song glow-on-hover';
+        div.innerHTML = `
+          <div class="meta">
+            <div class="avatar">${(s.artist||'A').slice(0,2).toUpperCase()}</div>
+            <div>
+              <div class="title">${escapeHtml(s.title)}</div>
+              <div class="sub">${escapeHtml(s.artist)} · ${s.republished?'<span class="pill">Republicada</span>':'<span class="muted">Pendente</span>'}</div>
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn" data-action="rep" data-id="${idx}">${s.republished? 'Republicar novamente' : 'Republicar'}</button>
+            <button class="btn" data-action="del" style="background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--lightgray)">Remover</button>
+          </div>
+        `;
+        songsListEl.appendChild(div);
+      });
+    }
+
+    function renderFeed(){
+      feedArea.innerHTML = '';
+      const published = songs.filter(s=>s.republished).slice().reverse();
+      if(published.length===0){ feedArea.innerHTML = '<div class="muted">Nenhuma republicação ainda. Ao republicar, a faixa aparecerá aqui.</div>'; return }
+      published.forEach(s=>{
+        const p = document.createElement('div'); p.className='post';
+        p.innerHTML = `<h3>${escapeHtml(s.title)}</h3><p class="muted">${escapeHtml(s.artist)} • ${new Date(s.date).toLocaleString()}</p><p>${escapeHtml(s.desc||'')}</p>${s.link? `<p><a href="${escapeHtmlAttr(s.link)}" target="_blank">Ouvir/link</a></p>`:''}`;
+        feedArea.appendChild(p);
+      });
+    }
+
+    function save(){ localStorage.setItem(songsKey, JSON.stringify(songs)); renderSongs(); renderFeed(); }
+
+    // form
+    const form = document.getElementById('registerForm');
+    form.addEventListener('submit', (ev)=>{
+      ev.preventDefault();
+      const artist = document.getElementById('artist').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const title = document.getElementById('songTitle').value.trim();
+      const link = document.getElementById('songLink').value.trim();
+      const desc = document.getElementById('desc').value.trim();
+      if(!artist || !email || !title){ alert('Preencha os campos obrigatórios'); return }
+      const item = {artist,email,title,link,desc,date: new Date().toISOString(),republished:false};
+      songs.push(item); save(); form.reset();
+    });
+    document.getElementById('clearBtn').addEventListener('click', ()=>form.reset());
+
+    // click delegates for songsList
+    songsListEl.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button'); if(!btn) return;
+      const action = btn.dataset.action; const id = parseInt(btn.dataset.id);
+      if(action==='rep'){
+        songs[id].republished = true; songs[id].date = new Date().toISOString(); save();
+        // small flash on feed
+        btn.animate([{transform:'scale(1)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:350});
+      }
+      if(action==='del'){
+        const idx = Array.from(songsListEl.querySelectorAll('.song')).indexOf(btn.closest('.song'));
+        if(idx>=0){ songs.splice(idx,1); save(); }
+      }
+    });
+
+    // helpers
+    function escapeHtml(str){ if(!str) return ''; return str.replace(/[&<>"']/g, function(m){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"}[m]; }); }
+    function escapeHtmlAttr(s){ return escapeHtml(String(s)).replace(/\"/g,'&quot;'); }
+
+    // initial render
+    renderSongs(); renderFeed();
+
+    // keyboard shortcuts (optional)
+    document.addEventListener('keydown', (e)=>{
+      if(e.key==='/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA'){
+        e.preventDefault(); document.getElementById('songTitle').focus();
+      }
+    });
+  </script>
+</body>
+</html>
